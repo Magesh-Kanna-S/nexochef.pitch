@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>NexoChef — AI-Powered Preventive Nutrition</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+/* ── RESET & BASE ── */
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'Inter',sans-serif;background:#f9fafb;}
+
+/* ── CSS VARIABLES (app palette) ── */
+:root{
+  --em:#059669; --em-l:#d1fae5; --em-d:#047857; --em-xl:#ecfdf5;
+  --gray-50:#f9fafb; --gray-100:#f3f4f6; --gray-200:#e5e7eb;
+  --gray-300:#d1d5db; --gray-400:#9ca3af; --gray-500:#6b7280;
+  --gray-600:#4b5563; --gray-700:#374151; --gray-800:#1f2937;
+  --gray-900:#111827; --gray-950:#030712;
+  --blue:#3b82f6; --blue-l:#eff6ff; --blue-d:#1d4ed8;
+  --amber:#f59e0b; --amber-l:#fffbeb; --amber-d:#b45309;
+  --red:#ef4444; --red-l:#fef2f2; --red-d:#dc2626;
+  --white:#ffffff;
+  --r-xl:2.5rem; --r-lg:2rem; --r-md:1.25rem; --r-sm:0.75rem;
+  --shadow:0 4px 24px rgba(0,0,0,0.07);
+  --shadow-lg:0 12px 40px rgba(0,0,0,0.12);
+  --border:1px solid var(--gray-200);
+}
+
+/* ── STAGE ── */
+#stage{width:100vw;height:100vh;position:relative;background:var(--gray-50);overflow:hidden;display:flex;flex-direction:column;}
+
+/* ── HEADER (app-style) ── */
+.app-header{
+  height:64px;background:rgba(255,255,255,0.92);backdrop-filter:blur(12px);
+  border-bottom:var(--border);display:flex;align-items:center;
+  justify-content:space-between;padding:0 24px;flex-shrink:0;z-index:200;
+}
+.app-header-l{display:flex;align-items:center;gap:10px;}
+.app-logo-icon{color:var(--em);font-size:22px;}
+.app-brand{font-size:20px;font-weight:900;color:var(--gray-900);letter-spacing:-0.5px;text-transform:uppercase;}
+.app-badge{
+  font-size:8px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--em);background:var(--em-l);border:1px solid #a7f3d0;
+  padding:3px 10px;border-radius:20px;font-family:'JetBrains Mono',monospace;
+}
+.app-header-r{display:flex;align-items:center;gap:8px;}
+.hbtn-top{
+  width:40px;height:40px;border-radius:var(--r-md);
+  background:var(--gray-100);border:var(--border);
+  color:var(--gray-600);font-size:14px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:all .2s;
+}
+.hbtn-top:hover{background:var(--em-l);border-color:#a7f3d0;color:var(--em);}
+.hbtn-top.red{background:var(--red-l);border-color:#fecaca;color:var(--red);}
+.live-pill{
+  display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;
+  color:var(--em);padding:6px 14px;background:var(--em-xl);
+  border:1px solid #a7f3d0;border-radius:20px;
+  font-family:'JetBrains Mono',monospace;letter-spacing:0.5px;
+}
+.live-dot{width:7px;height:7px;background:var(--em);border-radius:50%;animation:blink 1.3s ease infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* ── SCENES ── */
+#scene-wrap{flex:1;position:relative;overflow:hidden;}
+.scene{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .6s ease;overflow:auto;}
+.scene.ACTIVE{opacity:1;pointer-events:all;}
+
+/* ── REVEAL ── */
+.rv{opacity:0;transform:translateY(18px);transition:opacity .55s ease,transform .55s cubic-bezier(.34,1.2,.64,1);}
+.rv.on{opacity:1!important;transform:translateY(0)!important;}
+.rvL{opacity:0;transform:translateX(-18px);transition:opacity .55s ease,transform .55s cubic-bezier(.34,1.2,.64,1);}
+.rvL.on{opacity:1!important;transform:translateX(0)!important;}
+.rvR{opacity:0;transform:translateX(18px);transition:opacity .55s ease,transform .55s cubic-bezier(.34,1.2,.64,1);}
+.rvR.on{opacity:1!important;transform:translateX(0)!important;}
+.rvS{opacity:0;transform:scale(.88);transition:opacity .55s ease,transform .55s cubic-bezier(.34,1.56,.64,1);}
+.rvS.on{opacity:1!important;transform:scale(1)!important;}
+
+/* ── BOTTOM HUD ── */
+#hud{
+  height:56px;background:rgba(255,255,255,0.95);backdrop-filter:blur(12px);
+  border-top:var(--border);display:flex;align-items:center;
+  padding:0 20px;gap:10px;flex-shrink:0;z-index:200;
+}
+.hbtn{
+  width:36px;height:36px;border-radius:var(--r-md);
+  background:var(--gray-100);border:var(--border);
+  color:var(--gray-600);font-size:12px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0;
+}
+.hbtn:hover{background:var(--em-l);border-color:#a7f3d0;color:var(--em);}
+.prog-area{flex:1;display:flex;flex-direction:column;gap:4px;}
+.prog-bar-wrap{height:4px;background:var(--gray-200);border-radius:4px;overflow:hidden;}
+.prog-bar-fill{height:100%;background:var(--em);width:0%;transition:width .6s ease;border-radius:4px;}
+.scene-tabs{display:flex;gap:4px;}
+.stab{height:4px;border-radius:4px;background:var(--gray-200);cursor:pointer;transition:all .3s;flex:1;min-width:20px;}
+.stab.done{background:#a7f3d0;}
+.stab.cur{background:var(--em);}
+.hud-r{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--gray-500);letter-spacing:1px;flex-shrink:0;}
+#scene-lbl{
+  position:fixed;top:72px;left:50%;transform:translateX(-50%);
+  font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--gray-400);
+  letter-spacing:2px;background:rgba(255,255,255,.9);padding:4px 14px;
+  border-radius:20px;border:var(--border);z-index:999;text-transform:uppercase;
+}
+
+/* ── CARD BASE ── */
+.card{background:var(--white);border:var(--border);border-radius:var(--r-xl);box-shadow:var(--shadow);}
+.card-sm{background:var(--white);border:var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow);}
+
+/* ── LABEL STYLE ── */
+.lbl{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:2px;color:var(--gray-400);}
+
+/* ── BADGE ── */
+.bdg{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:20px;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:1px;}
+.bdg-em{background:var(--em-l);color:var(--em);border:1px solid #a7f3d0;}
+.bdg-blue{background:var(--blue-l);color:var(--blue);border:1px solid #bfdbfe;}
+.bdg-amber{background:var(--amber-l);color:var(--amber-d);border:1px solid #fde68a;}
+.bdg-red{background:var(--red-l);color:var(--red);border:1px solid #fecaca;}
+
+/* ── BTN ── */
+.btn-em{
+  background:var(--em);color:#fff;font-weight:800;font-size:13px;
+  padding:14px 28px;border-radius:var(--r-lg);border:none;cursor:pointer;
+  display:inline-flex;align-items:center;gap:8px;transition:all .2s;
+}
+.btn-em:hover{background:var(--em-d);transform:translateY(-1px);}
+.btn-ghost{
+  background:var(--gray-100);color:var(--gray-700);font-weight:700;font-size:12px;
+  padding:10px 20px;border-radius:var(--r-md);border:var(--border);cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;transition:all .2s;
+}
+.btn-ghost:hover{background:var(--em-l);color:var(--em);border-color:#a7f3d0;}
+
+/* ────────────────────────────────────────────────
+   SCENE 1 — INTRO SPLASH
+──────────────────────────────────────────────── */
+#sc-intro{
+  background:linear-gradient(135deg,var(--em) 0%,#10b981 50%,#059669 100%);
+  display:flex;align-items:center;justify-content:center;
+}
+.intro-c{text-align:center;display:flex;flex-direction:column;align-items:center;gap:0;padding:40px;}
+#intro-logo{
+  width:110px;height:110px;background:rgba(255,255,255,0.2);backdrop-filter:blur(10px);
+  border:2px solid rgba(255,255,255,0.35);border-radius:32px;
+  display:flex;align-items:center;justify-content:center;font-size:52px;color:#fff;
+  margin-bottom:28px;opacity:0;transform:scale(.4);
+  transition:opacity .8s ease,transform .8s cubic-bezier(.34,1.56,.64,1);
+}
+#intro-logo.on{opacity:1;transform:scale(1);}
+#intro-brand{font-size:64px;font-weight:900;color:#fff;letter-spacing:-2px;margin-bottom:8px;text-transform:uppercase;}
+#intro-sub{font-size:16px;color:rgba(255,255,255,.8);font-weight:600;letter-spacing:3px;text-transform:uppercase;margin-bottom:6px;}
+#intro-tag{font-size:13px;color:rgba(255,255,255,.65);margin-bottom:30px;font-style:italic;}
+#intro-badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:32px;}
+.ibdg{padding:6px 18px;border-radius:20px;font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;border:1px solid rgba(255,255,255,0.35);background:rgba(255,255,255,0.15);color:#fff;font-family:'JetBrains Mono',monospace;}
+#boot-box{
+  max-width:440px;padding:20px 24px;border-radius:20px;text-align:left;
+  background:rgba(0,0,0,0.15);border:1px solid rgba(255,255,255,0.2);
+  font-family:'JetBrains Mono',monospace;font-size:12px;min-height:120px;
+}
+.bl{display:flex;align-items:center;gap:8px;margin-bottom:6px;color:rgba(255,255,255,.9);opacity:0;transform:translateX(-8px);transition:opacity .4s,transform .4s;}
+.bl.on{opacity:1;transform:translateX(0);}
+.bl-dot{width:5px;height:5px;background:rgba(255,255,255,.8);border-radius:50%;flex-shrink:0;}
+#boot-cursor{display:inline-block;width:8px;height:14px;background:rgba(255,255,255,.8);margin-left:3px;border-radius:2px;animation:blink .8s ease infinite;}
+
+/* ────────────────────────────────────────────────
+   SCENE 2 — MAIN DASHBOARD
+──────────────────────────────────────────────── */
+#sc-dash{background:var(--gray-50);}
+.dash-wrap{padding:28px 32px;max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:20px;}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+.dash-grid-2{display:grid;grid-template-columns:2fr 1fr;gap:16px;}
+.health-hero{
+  background:var(--em);border-radius:var(--r-xl);padding:32px 36px;color:#fff;
+  position:relative;overflow:hidden;cursor:pointer;
+}
+.health-hero-bg{position:absolute;right:-20px;top:-20px;font-size:160px;color:rgba(255,255,255,.06);line-height:1;}
+.cal-big{font-size:64px;font-weight:900;letter-spacing:-3px;line-height:1;}
+.cal-target{font-size:24px;font-weight:800;opacity:.7;}
+.prog-row{margin-top:20px;}
+.prog-track{height:10px;background:rgba(255,255,255,.2);border-radius:10px;overflow:hidden;margin-top:6px;}
+.prog-fill{height:100%;background:#fff;border-radius:10px;transition:width 1.2s cubic-bezier(.22,1,.36,1);}
+.stat-card{display:flex;flex-direction:column;gap:10px;}
+.stat-icon{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.fact-card{background:var(--amber-l);border:1px solid #fde68a;border-radius:var(--r-xl);padding:20px 24px;display:flex;gap:16px;align-items:flex-start;}
+.fact-icon{width:44px;height:44px;background:var(--amber);border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;flex-shrink:0;}
+.recipe-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.recipe-card{
+  background:var(--white);border:var(--border);border-radius:var(--r-xl);padding:20px;
+  cursor:pointer;transition:all .2s;
+}
+.recipe-card:hover{border-color:#a7f3d0;box-shadow:0 8px 30px rgba(5,150,105,.1);}
+.recipe-icon{width:52px;height:52px;background:var(--em-l);border-radius:16px;display:flex;align-items:center;justify-content:center;color:var(--em);font-size:22px;margin-bottom:12px;}
+.avail-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px;}
+
+/* ────────────────────────────────────────────────
+   SCENE 3 — FAMILY HUB
+──────────────────────────────────────────────── */
+#sc-family{background:var(--gray-50);}
+.family-wrap{padding:28px 32px;max-width:1200px;margin:0 auto;}
+.family-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:20px;}
+.member-hero{
+  background:var(--em);border-radius:var(--r-xl);padding:28px;color:#fff;
+  display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:all .2s;
+}
+.member-hero:hover{background:var(--em-d);transform:translateY(-1px);}
+.avatar{
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-weight:900;flex-shrink:0;text-transform:uppercase;
+}
+.av-lg{width:64px;height:64px;font-size:22px;}
+.av-md{width:48px;height:48px;font-size:16px;}
+.av-sm{width:36px;height:36px;font-size:12px;}
+.member-card{
+  background:var(--white);border:var(--border);border-radius:var(--r-xl);padding:20px 24px;
+  display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:all .2s;
+}
+.member-card:hover{border-color:#a7f3d0;box-shadow:0 6px 24px rgba(5,150,105,.08);}
+.add-member-form{background:var(--white);border:var(--border);border-radius:var(--r-xl);padding:28px;}
+.input-f{
+  width:100%;padding:14px 16px;background:var(--white);border:2px solid var(--gray-200);
+  border-radius:var(--r-lg);font-family:'Inter',sans-serif;font-weight:700;font-size:14px;
+  color:var(--gray-900);outline:none;transition:border-color .2s;
+}
+.input-f:focus{border-color:var(--em);}
+.member-stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;}
+.m-stat{background:var(--em-xl);border:1px solid #a7f3d0;border-radius:12px;padding:10px;text-align:center;}
+.profile-ring{
+  display:flex;gap:12px;overflow-x:auto;padding:4px 0;
+  scrollbar-width:none;
+}
+.profile-ring::-webkit-scrollbar{display:none;}
+.ring-item{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  cursor:pointer;flex-shrink:0;transition:all .2s;
+}
+.ring-item:hover{transform:translateY(-2px);}
+.ring-av-wrap{padding:3px;border-radius:50%;border:2.5px solid var(--gray-200);transition:border-color .2s;}
+.ring-av-wrap.active{border-color:var(--em);}
+.ring-item:hover .ring-av-wrap{border-color:var(--em);}
+
+/* ────────────────────────────────────────────────
+   SCENE 4 — AI ASSISTANT
+──────────────────────────────────────────────── */
+#sc-ai{background:var(--gray-50);}
+.ai-wrap{padding:28px 32px;max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:20px;}
+.ai-grid{display:grid;grid-template-columns:1fr 1.4fr;gap:20px;}
+.ai-profile-card{
+  background:linear-gradient(135deg,var(--gray-900) 0%,var(--gray-800) 100%);
+  border-radius:var(--r-xl);padding:28px;color:#fff;
+}
+.ai-avatar-ring{
+  width:80px;height:80px;border-radius:50%;
+  background:linear-gradient(135deg,var(--em),#10b981);
+  display:flex;align-items:center;justify-content:center;
+  font-size:36px;margin-bottom:16px;
+  box-shadow:0 0 0 4px rgba(16,185,129,.2),0 0 0 8px rgba(16,185,129,.08);
+}
+.ai-status-bar{display:flex;align-items:center;gap:8px;margin-top:12px;padding:8px 14px;background:rgba(255,255,255,.08);border-radius:12px;}
+.ai-pulse{width:8px;height:8px;background:#4ade80;border-radius:50%;animation:blink 1.5s infinite;}
+.chat-panel{background:var(--white);border:var(--border);border-radius:var(--r-xl);display:flex;flex-direction:column;overflow:hidden;min-height:440px;}
+.chat-header{padding:18px 20px;border-bottom:var(--border);display:flex;align-items:center;gap:12px;}
+.chat-msgs{flex:1;padding:20px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;max-height:300px;}
+.msg{max-width:80%;padding:14px 18px;border-radius:22px;font-size:13px;font-weight:500;line-height:1.5;}
+.msg-ai{background:var(--gray-100);border:var(--border);border-radius:22px 22px 22px 4px;color:var(--gray-800);}
+.msg-user{background:var(--em);color:#fff;border-radius:22px 22px 4px 22px;align-self:flex-end;}
+.chat-input{display:flex;gap:10px;padding:16px 20px;border-top:var(--border);}
+.chat-input input{
+  flex:1;padding:12px 16px;border:2px solid var(--gray-200);border-radius:var(--r-lg);
+  font-family:'Inter',sans-serif;font-size:13px;font-weight:600;outline:none;background:var(--gray-50);
+}
+.chat-input input:focus{border-color:var(--em);background:#fff;}
+.chat-send{width:44px;height:44px;background:var(--em);color:#fff;border:none;border-radius:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:all .2s;}
+.chat-send:hover{background:var(--em-d);}
+.ai-feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.ai-feat{background:var(--white);border:var(--border);border-radius:var(--r-lg);padding:18px;transition:all .2s;cursor:pointer;}
+.ai-feat:hover{border-color:#a7f3d0;transform:translateY(-2px);box-shadow:0 6px 20px rgba(5,150,105,.08);}
+.ai-feat-icon{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:10px;}
+/* insight chips */
+.insight-chip{background:var(--gray-900);color:#fff;border-radius:var(--r-lg);padding:14px 18px;display:flex;align-items:center;gap:10px;}
+
+/* ────────────────────────────────────────────────
+   SCENE 5 — MEAL PLANNER
+──────────────────────────────────────────────── */
+#sc-meal{background:var(--gray-50);}
+.meal-wrap{padding:28px 32px;max-width:1200px;margin:0 auto;}
+.day-tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0;scrollbar-width:none;margin-bottom:20px;}
+.day-tab{
+  padding:10px 18px;border-radius:14px;font-size:12px;font-weight:800;text-transform:uppercase;
+  letter-spacing:1px;cursor:pointer;transition:all .2s;white-space:nowrap;flex-shrink:0;
+  background:var(--white);border:var(--border);color:var(--gray-600);
+}
+.day-tab.active{background:var(--em);color:#fff;border-color:var(--em);}
+.meal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.meal-time-card{background:var(--white);border:var(--border);border-radius:var(--r-xl);overflow:hidden;}
+.meal-time-header{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;}
+.meal-item{padding:12px 20px;border-top:var(--border);display:flex;align-items:center;gap:12px;}
+.meal-thumb{width:44px;height:44px;border-radius:12px;background:var(--em-l);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.macro-bar-row{display:flex;gap:6px;margin-top:4px;}
+.macro-pill{padding:2px 8px;border-radius:20px;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:1px;}
+.mp-carb{background:#fef9c3;color:#a16207;}
+.mp-prot{background:#ffe4e6;color:#be123c;}
+.mp-fat{background:#f0fdf4;color:#15803d;}
+.nutrition-summary{background:var(--em);border-radius:var(--r-xl);padding:24px 28px;color:#fff;display:flex;align-items:center;justify-content:space-between;margin-top:16px;}
+.nu-stat{text-align:center;}
+
+/* ────────────────────────────────────────────────
+   SCENE 6 — PANTRY
+──────────────────────────────────────────────── */
+#sc-pantry{background:var(--gray-50);}
+.pantry-wrap{padding:28px 32px;max-width:1200px;margin:0 auto;}
+.pantry-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:16px;}
+.pantry-item{background:var(--white);border:var(--border);border-radius:var(--r-lg);padding:16px 18px;display:flex;align-items:center;gap:14px;transition:all .2s;}
+.pantry-item:hover{border-color:#a7f3d0;box-shadow:0 4px 16px rgba(5,150,105,.07);}
+.pi-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.stock-bar{height:5px;background:var(--gray-100);border-radius:5px;margin-top:6px;overflow:hidden;}
+.stock-fill{height:100%;border-radius:5px;transition:width 1s ease;}
+.stock-ok{background:var(--em);}
+.stock-low{background:var(--amber);}
+.stock-out{background:var(--red);}
+.alert-strip{background:var(--red-l);border:1px solid #fecaca;border-radius:var(--r-lg);padding:14px 18px;display:flex;align-items:center;gap:12px;margin-top:16px;}
+.exp-badge{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:1px;padding:3px 10px;border-radius:20px;}
+.exp-good{background:#d1fae5;color:#065f46;}
+.exp-soon{background:#fef3c7;color:#92400e;}
+.exp-bad{background:#fee2e2;color:#991b1b;}
+
+/* ────────────────────────────────────────────────
+   SCENE 7 — HEALTH REPORT
+──────────────────────────────────────────────── */
+#sc-health{background:var(--gray-50);}
+.health-wrap{padding:28px 32px;max-width:1200px;margin:0 auto;}
+.health-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:16px;}
+.health-metric{background:var(--white);border:var(--border);border-radius:var(--r-xl);padding:22px;}
+.hm-label{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:2px;color:var(--gray-400);margin-bottom:6px;}
+.hm-value{font-size:40px;font-weight:900;letter-spacing:-2px;color:var(--gray-900);}
+.hm-unit{font-size:13px;font-weight:600;color:var(--gray-400);margin-left:4px;}
+.hm-trend{font-size:11px;font-weight:700;margin-top:6px;display:flex;align-items:center;gap:4px;}
+.trend-up{color:var(--em);}
+.trend-dn{color:var(--red);}
+.donut-wrap{position:relative;width:120px;height:120px;margin:0 auto;}
+.donut-svg{transform:rotate(-90deg);}
+.health-rec{background:var(--em-xl);border:1px solid #a7f3d0;border-radius:var(--r-lg);padding:14px 18px;display:flex;align-items:flex-start;gap:12px;margin-top:4px;}
+.rec-dot{width:8px;height:8px;background:var(--em);border-radius:50%;flex-shrink:0;margin-top:4px;}
+.vitals-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px;}
+.vital-card{background:var(--white);border:var(--border);border-radius:var(--r-lg);padding:16px 18px;}
+
+/* ────────────────────────────────────────────────
+   SCENE 8 — IOT KITCHEN
+──────────────────────────────────────────────── */
+#sc-iot{background:var(--gray-50);}
+.iot-wrap{padding:28px 32px;max-width:1200px;margin:0 auto;}
+.iot-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px;}
+.iot-card{background:var(--white);border:var(--border);border-radius:var(--r-xl);padding:22px;transition:all .2s;}
+.iot-card:hover{border-color:#a7f3d0;transform:translateY(-2px);}
+.iot-icon{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px;}
+.iot-on{background:var(--em-l);color:var(--em);}
+.iot-off{background:var(--gray-100);color:var(--gray-400);}
+.iot-toggle{
+  width:44px;height:24px;border-radius:20px;position:relative;cursor:pointer;transition:background .2s;
+  flex-shrink:0;border:none;
+}
+.iot-toggle.on{background:var(--em);}
+.iot-toggle.off{background:var(--gray-300);}
+.iot-toggle::after{
+  content:'';width:18px;height:18px;background:#fff;border-radius:50%;
+  position:absolute;top:3px;transition:left .2s;box-shadow:0 1px 4px rgba(0,0,0,.2);
+}
+.iot-toggle.on::after{left:23px;}
+.iot-toggle.off::after{left:3px;}
+.sensor-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;}
+.sensor-card{background:var(--gray-900);border-radius:var(--r-lg);padding:18px;color:#fff;}
+.sensor-val{font-size:36px;font-weight:900;letter-spacing:-2px;font-family:'JetBrains Mono',monospace;}
+
+/* ────────────────────────────────────────────────
+   SCENE 9 — PITCH / MARKET
+──────────────────────────────────────────────── */
+#sc-pitch{background:var(--gray-50);}
+.pitch-wrap{padding:28px 32px;max-width:1200px;margin:0 auto;}
+.stat-hero-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0;}
+.stat-hero-card{background:var(--white);border:var(--border);border-radius:var(--r-xl);padding:26px;text-align:center;}
+.stat-big{font-size:48px;font-weight:900;letter-spacing:-2px;color:var(--em);}
+.bar-chart{display:flex;align-items:flex-end;gap:6px;height:100px;padding-top:10px;}
+.b-bar{flex:1;border-radius:6px 6px 0 0;background:var(--em);opacity:.7;transition:height 1.2s cubic-bezier(.22,1,.36,1),opacity .3s;}
+.b-bar:last-child{opacity:1;}
+.b-bar:hover{opacity:1;}
+.usp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px;}
+.usp-card{background:var(--white);border:var(--border);border-radius:var(--r-lg);padding:20px;}
+
+/* ────────────────────────────────────────────────
+   SCENE 10 — OUTRO
+──────────────────────────────────────────────── */
+#sc-out{
+  background:linear-gradient(135deg,var(--em-d) 0%,var(--em) 50%,#10b981 100%);
+  display:flex;align-items:center;justify-content:center;
+}
+.outro-c{text-align:center;display:flex;flex-direction:column;align-items:center;gap:0;padding:40px;}
+.outro-logo{
+  width:100px;height:100px;background:rgba(255,255,255,.2);border-radius:28px;
+  display:flex;align-items:center;justify-content:center;font-size:48px;color:#fff;
+  margin-bottom:24px;border:2px solid rgba(255,255,255,.3);
+}
+.outro-brand{font-size:56px;font-weight:900;color:#fff;letter-spacing:-2px;text-transform:uppercase;margin-bottom:10px;}
+.outro-tag{font-size:18px;color:rgba(255,255,255,.85);font-weight:600;margin-bottom:28px;letter-spacing:1px;}
+.outro-pills{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:28px;}
+.outro-pill{padding:10px 24px;border-radius:20px;font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;border:2px solid rgba(255,255,255,.35);color:#fff;}
+.outro-cta{
+  background:#fff;color:var(--em);font-weight:900;font-size:16px;
+  padding:18px 48px;border-radius:var(--r-lg);border:none;cursor:pointer;
+  letter-spacing:0.5px;text-transform:uppercase;transition:all .2s;
+}
+.outro-cta:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(0,0,0,.2);}
+.tagline-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:20px;}
+.tagline-item{font-size:12px;color:rgba(255,255,255,.7);font-weight:600;display:flex;align-items:center;gap:6px;}
+
+/* ── ANIMATIONS ── */
+@keyframes bar-anim{from{height:4px!important}to{}}
+@keyframes shimmer{0%{opacity:.7}50%{opacity:1}100%{opacity:.7}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes typing{0%,100%{opacity:1}50%{opacity:0}}
+.typing-dot{width:7px;height:7px;background:var(--gray-400);border-radius:50%;animation:typing 1.2s infinite;display:inline-block;}
+.typing-dot:nth-child(2){animation-delay:.2s;}
+.typing-dot:nth-child(3){animation-delay:.4s;}
+
+/* ── SCROLL UTIL ── */
+.scroll-area{overflow-y:auto;scrollbar-width:none;}
+.scroll-area::-webkit-scrollbar{display:none;}
+</style>
+</head>
+<body>
+
+<div id="stage">
+
+  <!-- ══ HEADER ══ -->
+  <header class="app-header">
+    <div class="app-header-l">
+      <i class="fa-solid fa-mortar-pestle app-logo-icon"></i>
+      <span class="app-brand">NexoChef</span>
+      <span class="app-badge">AI Pitch</span>
+    </div>
+    <div id="scene-lbl">LOADING…</div>
+    <div class="app-header-r">
+      <div class="live-pill"><div class="live-dot"></div> LIVE</div>
+      <button class="hbtn-top" id="btn-voice" title="Toggle Voice">🔊</button>
+      <button class="hbtn-top" id="btn-play" title="Pause/Play">⏸</button>
+    </div>
+  </header>
+
+  <!-- ══ SCENE WRAP ══ -->
+  <div id="scene-wrap">
+
+    <!-- ◈ SCENE 1: INTRO ◈ -->
+    <div class="scene scroll-area" id="sc-intro">
+      <div class="intro-c">
+        <div id="intro-logo"><i class="fa-solid fa-mortar-pestle"></i></div>
+        <div id="intro-brand" class="rv">NexoChef</div>
+        <div id="intro-sub" class="rv">AI-Powered Preventive Nutrition</div>
+        <div id="intro-tag" class="rv">Your Kitchen. Your Health. Reimagined.</div>
+        <div id="intro-badges" class="rv">
+          <span class="ibdg">India's #1</span>
+          <span class="ibdg">AI Nutrition</span>
+          <span class="ibdg">IoT Kitchen</span>
+          <span class="ibdg">Family Health OS</span>
+        </div>
+        <div id="boot-box" class="rv">
+          <div class="bl" id="bl1"><div class="bl-dot"></div> Initializing NexoChef AI Engine…</div>
+          <div class="bl" id="bl2"><div class="bl-dot"></div> Loading family health profiles…</div>
+          <div class="bl" id="bl3"><div class="bl-dot"></div> Syncing IoT kitchen devices…</div>
+          <div class="bl" id="bl4"><div class="bl-dot"></div> AI Chef Assistant ready <span id="boot-cursor"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ◈ SCENE 2: MAIN DASHBOARD ◈ -->
+    <div class="scene scroll-area" id="sc-dash">
+      <div class="dash-wrap">
+        <!-- Header row -->
+        <div class="rv" style="display:flex;align-items:center;justify-content:space-between;">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div class="avatar av-lg" style="background:var(--em);color:#fff;">RK</div>
+            <div>
+              <p class="lbl">Hello,</p>
+              <h2 style="font-size:30px;font-weight:900;color:var(--gray-900);letter-spacing:-1px;">Rajesh Kumar</h2>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="bdg bdg-blue"><i class="fa-solid fa-user-group"></i> Family: 4 members</span>
+            <span class="bdg bdg-em"><i class="fa-solid fa-crown"></i> Premium Plan</span>
+          </div>
+        </div>
+
+        <!-- Fact card -->
+        <div class="fact-card rv">
+          <div class="fact-icon"><i class="fa-solid fa-face-smile-wink"></i></div>
+          <div style="flex:1;">
+            <p class="lbl" style="color:var(--amber-d);margin-bottom:4px;">Health Insight of the Day</p>
+            <p style="font-size:13px;font-weight:700;color:var(--amber-d);line-height:1.5;">Walking just 2 miles a day can improve your mood more than a double espresso. Lace up those shoes! ☕→👟</p>
+          </div>
+          <button class="btn-ghost" style="padding:8px 12px;font-size:11px;"><i class="fa-solid fa-arrows-rotate"></i></button>
+        </div>
+
+        <!-- Main 2-col grid -->
+        <div class="dash-grid-2 rv">
+          <!-- Calorie hero -->
+          <div class="health-hero">
+            <div style="position:relative;z-index:2;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+                <p class="lbl" style="color:rgba(255,255,255,.7);">Daily Vital Balance</p>
+                <button style="background:rgba(255,255,255,.2);border:none;color:#fff;padding:6px 14px;border-radius:10px;font-size:11px;font-weight:800;cursor:pointer;">+ Log Meal</button>
+              </div>
+              <div style="display:flex;align-items:flex-end;justify-content:space-between;">
+                <div>
+                  <div class="cal-big" id="dash-cal">1,450</div>
+                  <p style="font-size:12px;opacity:.75;margin-top:4px;">Calories Consumed Today</p>
+                </div>
+                <div style="text-align:right;">
+                  <div class="cal-target">2,100</div>
+                  <p style="font-size:9px;opacity:.7;text-transform:uppercase;letter-spacing:1px;">Daily Target</p>
+                </div>
+              </div>
+              <div class="prog-row">
+                <div style="display:flex;justify-content:space-between;font-size:10px;opacity:.75;margin-bottom:5px;">
+                  <span>Progress</span><span>69% complete</span>
+                </div>
+                <div class="prog-track">
+                  <div class="prog-fill" id="cal-bar" style="width:0%"></div>
+                </div>
+              </div>
+            </div>
+            <div class="health-hero-bg"><i class="fa-solid fa-leaf"></i></div>
+          </div>
+
+          <!-- Right stats -->
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="card stat-card" style="padding:20px 22px;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                <div class="stat-icon" style="background:var(--blue-l);color:var(--blue);"><i class="fa-solid fa-water"></i></div>
+                <button class="btn-ghost" style="padding:6px 12px;font-size:11px;">+ Add</button>
+              </div>
+              <p class="lbl" style="margin-top:10px;">Hydration</p>
+              <p style="font-size:26px;font-weight:900;color:var(--gray-900);">2.1 <span style="font-size:13px;font-weight:600;color:var(--gray-400);">/ 3.0 L</span></p>
+              <div class="prog-track" style="margin-top:8px;background:var(--blue-l);">
+                <div style="height:5px;background:var(--blue);width:70%;border-radius:5px;"></div>
+              </div>
+            </div>
+            <div class="card" style="padding:20px 22px;cursor:pointer;transition:all .2s;" onmouseover="this.style.borderColor='#a7f3d0'" onmouseout="this.style.borderColor='var(--gray-200)'">
+              <div class="stat-icon" style="background:var(--em-l);color:var(--em);margin-bottom:10px;"><i class="fa-solid fa-clock-rotate-left"></i></div>
+              <p class="lbl">History & Logs</p>
+              <p style="font-size:14px;font-weight:700;color:var(--gray-900);margin-top:4px;">Track your trends →</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recipe row -->
+        <div class="rv">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+            <h3 style="font-size:20px;font-weight:900;color:var(--gray-900);text-transform:uppercase;letter-spacing:-0.5px;">Approved Menu</h3>
+            <span class="bdg bdg-em"><i class="fa-solid fa-robot"></i> AI Verified</span>
+          </div>
+          <div class="recipe-row">
+            <div class="recipe-card">
+              <div class="recipe-icon"><i class="fa-solid fa-bowl-rice"></i></div>
+              <h4 style="font-weight:800;font-size:15px;color:var(--gray-900);margin-bottom:6px;">Millet Khichdi</h4>
+              <div style="display:flex;align-items:center;font-size:11px;color:var(--gray-500);font-weight:700;margin-bottom:12px;">
+                <span class="avail-dot" style="background:var(--em);"></span> Ingredients In Stock
+              </div>
+              <div style="display:flex;justify-content:space-between;border-top:var(--border);padding-top:12px;">
+                <span class="lbl">380 kcal</span><span class="lbl">25 min</span>
+                <i class="fa-solid fa-certificate" style="color:var(--blue);font-size:13px;"></i>
+              </div>
+            </div>
+            <div class="recipe-card">
+              <div class="recipe-icon"><i class="fa-solid fa-fish"></i></div>
+              <h4 style="font-weight:800;font-size:15px;color:var(--gray-900);margin-bottom:6px;">Grilled Pomfret</h4>
+              <div style="display:flex;align-items:center;font-size:11px;color:var(--gray-500);font-weight:700;margin-bottom:12px;">
+                <span class="avail-dot" style="background:var(--em);"></span> Ingredients In Stock
+              </div>
+              <div style="display:flex;justify-content:space-between;border-top:var(--border);padding-top:12px;">
+                <span class="lbl">290 kcal</span><span class="lbl">30 min</span>
+                <i class="fa-solid fa-certificate" style="color:var(--blue);font-size:13px;"></i>
+              </div>
+            </div>
+            <div class="recipe-card">
+              <div class="recipe-icon" style="background:var(--red-l);color:var(--red);"><i class="fa-solid fa-salad"></i></div>
+              <h4 style="font-weight:800;font-size:15px;color:var(--gray-900);margin-bottom:6px;">Sprout Chaat</h4>
+              <div style="display:flex;align-items:center;font-size:11px;color:var(--gray-500);font-weight:700;margin-bottom:12px;">
+                <span class="avail-dot" style="background:var(--red);"></span> Stock Low
+              </div>
+              <div style="display:flex;justify-content:space-between;border-top:var(--border);padding-top:12px;">
+                <span class="lbl">180 kcal</span><span class="lbl">10 min</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ◈ SCENE 3: FAMILY HUB ◈ -->
+    <div class="scene scroll-area" id="sc-family">
+      <div class="family-wrap">
+        <!-- Header -->
+        <div class="rv" style="margin-bottom:6px;">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;">
+            <div>
+              <h2 style="font-size:30px;font-weight:900;color:var(--gray-900);letter-spacing:-1px;">Family Hub</h2>
+              <p style="font-size:13px;color:var(--gray-500);font-weight:600;margin-top:4px;">Tap a profile to switch your active health view</p>
+            </div>
+            <button class="btn-em"><i class="fa-solid fa-user-plus"></i> Add Member</button>
+          </div>
+        </div>
+
+        <!-- Quick-switch profile ring -->
+        <div class="card rv" style="padding:20px 24px;margin-bottom:4px;">
+          <p class="lbl" style="margin-bottom:14px;">Active Profiles</p>
+          <div class="profile-ring">
+            <div class="ring-item">
+              <div class="ring-av-wrap active">
+                <div class="avatar av-md" style="background:var(--em);color:#fff;">RK</div>
+              </div>
+              <span style="font-size:10px;font-weight:800;color:var(--em);">Rajesh</span>
+              <span style="font-size:8px;color:var(--gray-400);">You</span>
+            </div>
+            <div class="ring-item">
+              <div class="ring-av-wrap">
+                <div class="avatar av-md" style="background:#f0fdf4;color:var(--em);border:1px solid #a7f3d0;">PM</div>
+              </div>
+              <span style="font-size:10px;font-weight:800;color:var(--gray-700);">Priya</span>
+              <span style="font-size:8px;color:var(--gray-400);">Wife</span>
+            </div>
+            <div class="ring-item">
+              <div class="ring-av-wrap">
+                <div class="avatar av-md" style="background:#eff6ff;color:var(--blue);border:1px solid #bfdbfe;">AK</div>
+              </div>
+              <span style="font-size:10px;font-weight:800;color:var(--gray-700);">Aarav</span>
+              <span style="font-size:8px;color:var(--gray-400);">Son · 12</span>
+            </div>
+            <div class="ring-item">
+              <div class="ring-av-wrap">
+                <div class="avatar av-md" style="background:#fff7ed;color:var(--amber);border:1px solid #fde68a;">DK</div>
+              </div>
+              <span style="font-size:10px;font-weight:800;color:var(--gray-700);">Dadi</span>
+              <span style="font-size:8px;color:var(--gray-400);">Mother · 68</span>
+            </div>
+            <div class="ring-item" style="opacity:.5;">
+              <div class="ring-av-wrap">
+                <div class="avatar av-md" style="background:var(--gray-100);color:var(--gray-400);border:1px dashed var(--gray-300);"><i class="fa-solid fa-plus" style="font-size:14px;"></i></div>
+              </div>
+              <span style="font-size:10px;font-weight:800;color:var(--gray-400);">Add New</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="family-grid">
+          <!-- Left: existing members -->
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <p class="lbl rv">Managed Profiles</p>
+            <!-- Primary user -->
+            <div class="member-hero rv">
+              <div style="display:flex;align-items:center;gap:16px;">
+                <div class="avatar av-lg" style="background:rgba(255,255,255,.25);color:#fff;">RK</div>
+                <div>
+                  <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                    <span style="font-size:22px;font-weight:900;">Rajesh Kumar</span>
+                    <span class="bdg" style="background:rgba(255,255,255,.2);color:#fff;border-color:rgba(255,255,255,.2);"><i class="fa-solid fa-crown"></i> Head</span>
+                  </div>
+                  <p style="font-size:10px;opacity:.8;text-transform:uppercase;letter-spacing:1px;font-weight:700;">Vegetarian · Diabetic Watch · Age 42</p>
+                  <div class="member-stats-grid" style="margin-top:10px;">
+                    <div class="m-stat" style="background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.2);">
+                      <p style="font-size:16px;font-weight:900;color:#fff;">1,450</p>
+                      <p style="font-size:8px;color:rgba(255,255,255,.7);text-transform:uppercase;letter-spacing:1px;">Cal today</p>
+                    </div>
+                    <div class="m-stat" style="background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.2);">
+                      <p style="font-size:16px;font-weight:900;color:#fff;">2.1L</p>
+                      <p style="font-size:8px;color:rgba(255,255,255,.7);text-transform:uppercase;letter-spacing:1px;">Hydration</p>
+                    </div>
+                    <div class="m-stat" style="background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.2);">
+                      <p style="font-size:16px;font-weight:900;color:#fff;">7/10</p>
+                      <p style="font-size:8px;color:rgba(255,255,255,.7);text-transform:uppercase;letter-spacing:1px;">Goals met</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <i class="fa-solid fa-crown" style="font-size:40px;opacity:.2;"></i>
+            </div>
+
+            <!-- Wife -->
+            <div class="member-card rv" style="animation-delay:.1s">
+              <div style="display:flex;align-items:center;gap:14px;">
+                <div class="avatar av-lg" style="background:var(--em-l);color:var(--em);">PM</div>
+                <div>
+                  <p style="font-size:18px;font-weight:900;color:var(--gray-900);">Priya Kumar</p>
+                  <p style="font-size:10px;color:var(--gray-500);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-top:3px;">Wife · Female · Age 38 · Vegan</p>
+                  <div style="display:flex;gap:6px;margin-top:8px;">
+                    <span class="bdg bdg-em"><i class="fa-solid fa-heart"></i> Healthy</span>
+                    <span class="bdg bdg-blue">Weight Loss</span>
+                  </div>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="hbtn-top"><i class="fa-solid fa-plus"></i></button>
+                <button class="hbtn-top red"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </div>
+
+            <!-- Son -->
+            <div class="member-card rv" style="animation-delay:.2s">
+              <div style="display:flex;align-items:center;gap:14px;">
+                <div class="avatar av-lg" style="background:var(--blue-l);color:var(--blue);">AK</div>
+                <div>
+                  <p style="font-size:18px;font-weight:900;color:var(--gray-900);">Aarav Kumar</p>
+                  <p style="font-size:10px;color:var(--gray-500);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-top:3px;">Son · Male · Age 12 · Non-Veg</p>
+                  <div style="display:flex;gap:6px;margin-top:8px;">
+                    <span class="bdg bdg-amber"><i class="fa-solid fa-triangle-exclamation"></i> Nut Allergy</span>
+                    <span class="bdg bdg-blue">Growth Phase</span>
+                  </div>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="hbtn-top"><i class="fa-solid fa-plus"></i></button>
+                <button class="hbtn-top red"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </div>
+
+            <!-- Grandmother -->
+            <div class="member-card rv" style="animation-delay:.3s">
+              <div style="display:flex;align-items:center;gap:14px;">
+                <div class="avatar av-lg" style="background:var(--amber-l);color:var(--amber-d);">DK</div>
+                <div>
+                  <p style="font-size:18px;font-weight:900;color:var(--gray-900);">Dadi (Kamla Devi)</p>
+                  <p style="font-size:10px;color:var(--gray-500);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-top:3px;">Mother-in-Law · Female · Age 68 · Veg</p>
+                  <div style="display:flex;gap:6px;margin-top:8px;">
+                    <span class="bdg bdg-red"><i class="fa-solid fa-heart-pulse"></i> Diabetic</span>
+                    <span class="bdg bdg-amber">Low Sodium</span>
+                  </div>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="hbtn-top"><i class="fa-solid fa-plus"></i></button>
+                <button class="hbtn-top red"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Add member form -->
+          <div class="add-member-form rv" style="animation-delay:.15s">
+            <div style="display:flex;align-items:center;gap:14px;margin-bottom:24px;">
+              <div style="width:52px;height:52px;border-radius:16px;background:var(--em-l);color:var(--em);display:flex;align-items:center;justify-content:center;font-size:22px;border:1px solid #a7f3d0;">
+                <i class="fa-solid fa-user-plus"></i>
+              </div>
+              <div>
+                <h4 style="font-size:22px;font-weight:900;color:var(--gray-900);">Add Member</h4>
+                <p class="lbl" style="margin-top:2px;">Create Separate Health Profile</p>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:16px;">
+              <div>
+                <p class="lbl" style="margin-bottom:6px;">Display Name</p>
+                <input class="input-f" placeholder="Enter full name" />
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                <div>
+                  <p class="lbl" style="margin-bottom:6px;">Age</p>
+                  <input class="input-f" type="number" placeholder="25" />
+                </div>
+                <div>
+                  <p class="lbl" style="margin-bottom:6px;">Gender</p>
+                  <select class="input-f">
+                    <option>Male</option><option>Female</option><option>Other</option>
+                  </select>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                <div>
+                  <p class="lbl" style="margin-bottom:6px;">Relationship</p>
+                  <input class="input-f" placeholder="Son, Daughter, etc." />
+                </div>
+                <div>
+                  <p class="lbl" style="margin-bottom:6px;">Diet Goal</p>
+                  <select class="input-f">
+                    <option>Vegetarian</option><option>Non-Vegetarian</option>
+                    <option>Vegan</option><option>Keto</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <p class="lbl" style="margin-bottom:6px;">Allergies / Medical Conditions</p>
+                <input class="input-f" placeholder="e.g. Nuts, Gluten, Diabetic…" />
+              </div>
+              <div>
+                <p class="lbl" style="margin-bottom:6px;">Health Goal</p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button class="btn-ghost" style="background:var(--em-l);color:var(--em);border-color:#a7f3d0;">Weight Loss</button>
+                  <button class="btn-ghost">Muscle Gain</button>
+                  <button class="btn-ghost">Disease Mgmt</button>
+                  <button class="btn-ghost">General Health</button>
+                </div>
+              </div>
+              <button class="btn-em" style="width:100%;justify-content:center;padding:16px;font-size:14px;margin-top:4px;">
+                <i class="fa-solid fa-user-check"></i> Sync New Profile
+              </button>
+            </div>
+
+            <!-- Personalization preview -->
+            <div style="margin-top:20px;padding:18px;background:var(--gray-50);border:var(--border);border-radius:var(--r-lg);">
+              <p class="lbl" style="margin-bottom:12px;">Each member gets personalized:</p>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div style="display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;color:var(--gray-700);">
+                  <i class="fa-solid fa-utensils" style="color:var(--em);width:16px;"></i> Custom AI meal plan based on their health data
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;color:var(--gray-700);">
+                  <i class="fa-solid fa-robot" style="color:var(--blue);width:16px;"></i> Dedicated NexoAI assistant voice & chat
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;color:var(--gray-700);">
+                  <i class="fa-solid fa-notes-medical" style="color:var(--amber-d);width:16px;"></i> Allergy & medical condition alerts in recipes
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;color:var(--gray-700);">
+                  <i class="fa-solid fa-chart-line" style="color:var(--red);width:16px;"></i> Individual health trend tracking & reports
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ◈ SCENE 4: AI ASSISTANT ◈ -->
+    <div class="scene scroll-area" id="sc-ai">
+      <div class="ai-wrap">
+        <div class="rv" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+          <div>
+            <h2 style="font-size:30px;font-weight:900;color:var(--gray-900);letter-spacing:-1px;">NexoAI Assistant</h2>
+            <p style="font-size:13px;color:var(--gray-500);font-weight:600;margin-top:4px;">Your personalized AI chef, nutritionist & health guide</p>
+          </div>
+          <span class="bdg bdg-em"><i class="fa-solid fa-circle-dot"></i> Online · Gemini-Powered</span>
+        </div>
+
+        <div class="ai-grid rv">
+          <!-- Left: AI profile + features -->
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <!-- AI profile card -->
+            <div class="ai-profile-card">
+              <div class="ai-avatar-ring">🤖</div>
+              <h3 style="font-size:22px;font-weight:900;color:#fff;">Nexo AI</h3>
+              <p style="font-size:12px;color:rgba(255,255,255,.6);font-weight:600;margin-top:4px;">Chef · Nutritionist · Health Coach</p>
+              <div class="ai-status-bar">
+                <div class="ai-pulse"></div>
+                <span style="font-size:11px;font-weight:700;color:rgba(255,255,255,.8);">Active · Personalized for Rajesh</span>
+              </div>
+              <!-- Personalization chips -->
+              <div style="display:flex;flex-direction:column;gap:8px;margin-top:16px;">
+                <div class="insight-chip">
+                  <i class="fa-solid fa-brain" style="color:#a78bfa;font-size:14px;"></i>
+                  <span style="font-size:11px;font-weight:700;color:rgba(255,255,255,.85);">Knows your diabetic profile</span>
+                </div>
+                <div class="insight-chip">
+                  <i class="fa-solid fa-users" style="color:#60a5fa;font-size:14px;"></i>
+                  <span style="font-size:11px;font-weight:700;color:rgba(255,255,255,.85);">Manages 4 family health profiles</span>
+                </div>
+                <div class="insight-chip">
+                  <i class="fa-solid fa-kitchen-set" style="color:#4ade80;font-size:14px;"></i>
+                  <span style="font-size:11px;font-weight:700;color:rgba(255,255,255,.85);">Synced with your smart kitchen</span>
+                </div>
+                <div class="insight-chip">
+                  <i class="fa-solid fa-notes-medical" style="color:#fb923c;font-size:14px;"></i>
+                  <span style="font-size:11px;font-weight:700;color:rgba(255,255,255,.85);">Reads your medical reports</span>
+                </div>
+              </div>
+              <!-- Profile selector inside AI -->
+              <div style="margin-top:16px;">
+                <p style="font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:2px;color:rgba(255,255,255,.4);margin-bottom:8px;">Switch AI context</p>
+                <div style="display:flex;gap:8px;">
+                  <div style="text-align:center;cursor:pointer;">
+                    <div class="avatar av-sm" style="background:rgba(255,255,255,.2);color:#fff;border:2px solid #fff;">RK</div>
+                    <span style="font-size:8px;color:rgba(255,255,255,.6);font-weight:700;display:block;margin-top:3px;">Rajesh</span>
+                  </div>
+                  <div style="text-align:center;cursor:pointer;opacity:.6;">
+                    <div class="avatar av-sm" style="background:rgba(255,255,255,.1);color:rgba(255,255,255,.7);">PM</div>
+                    <span style="font-size:8px;color:rgba(255,255,255,.4);font-weight:700;display:block;margin-top:3px;">Priya</span>
+                  </div>
+                  <div style="text-align:center;cursor:pointer;opacity:.6;">
+                    <div class="avatar av-sm" style="background:rgba(255,255,255,.1);color:rgba(255,255,255,.7);">AK</div>
+                    <span style="font-size:8px;color:rgba(255,255,255,.4);font-weight:700;display:block;margin-top:3px;">Aarav</span>
+                  </div>
+                  <div style="text-align:center;cursor:pointer;opacity:.6;">
+                    <div class="avatar av-sm" style="background:rgba(255,255,255,.1);color:rgba(255,255,255,.7);">DK</div>
+                    <span style="font-size:8px;color:rgba(255,255,255,.4);font-weight:700;display:block;margin-top:3px;">Dadi</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- AI Features grid -->
+            <div class="ai-feature-grid">
+              <div class="ai-feat">
+                <div class="ai-feat-icon" style="background:var(--em-l);color:var(--em);"><i class="fa-solid fa-utensils"></i></div>
+                <p style="font-size:12px;font-weight:800;color:var(--gray-900);">Recipe Gen</p>
+                <p style="font-size:10px;color:var(--gray-500);font-weight:600;margin-top:3px;">Based on pantry & health</p>
+              </div>
+              <div class="ai-feat">
+                <div class="ai-feat-icon" style="background:var(--blue-l);color:var(--blue);"><i class="fa-solid fa-chart-line"></i></div>
+                <p style="font-size:12px;font-weight:800;color:var(--gray-900);">Health Coach</p>
+                <p style="font-size:10px;color:var(--gray-500);font-weight:600;margin-top:3px;">Daily wellness tips</p>
+              </div>
+              <div class="ai-feat">
+                <div class="ai-feat-icon" style="background:var(--amber-l);color:var(--amber-d);"><i class="fa-solid fa-cart-shopping"></i></div>
+                <p style="font-size:12px;font-weight:800;color:var(--gray-900);">Smart Shop</p>
+                <p style="font-size:10px;color:var(--gray-500);font-weight:600;margin-top:3px;">AI grocery list</p>
+              </div>
+              <div class="ai-feat">
+                <div class="ai-feat-icon" style="background:#fdf4ff;color:#9333ea;"><i class="fa-solid fa-dna"></i></div>
+                <p style="font-size:12px;font-weight:800;color:var(--gray-900);">Lab Reader</p>
+                <p style="font-size:10px;color:var(--gray-500);font-weight:600;margin-top:3px;">Reads medical reports</p>
+              </div>
+              <div class="ai-feat">
+                <div class="ai-feat-icon" style="background:var(--red-l);color:var(--red);"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <p style="font-size:12px;font-weight:800;color:var(--gray-900);">Allergy AI</p>
+                <p style="font-size:10px;color:var(--gray-500);font-weight:600;margin-top:3px;">Per-member alerts</p>
+              </div>
+              <div class="ai-feat">
+                <div class="ai-feat-icon" style="background:#f0fdf4;color:#15803d;"><i class="fa-solid fa-volume-high"></i></div>
+                <p style="font-size:12px;font-weight:800;color:var(--gray-900);">Voice Guide</p>
+                <p style="font-size:10px;color:var(--gray-500);font-weight:600;margin-top:3px;">Cook step by step</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Chat panel -->
+          <div class="chat-panel">
+            <div class="chat-header">
+              <div style="width:40px;height:40px;border-radius:12px;background:var(--em-l);display:flex;align-items:center;justify-content:center;font-size:20px;">🤖</div>
+              <div style="flex:1;">
+                <p style="font-size:14px;font-weight:800;color:var(--gray-900);">Nexo AI</p>
+                <p style="font-size:10px;color:var(--em);font-weight:700;">● Online · Rajesh's profile active</p>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn-ghost" style="padding:8px 12px;"><i class="fa-solid fa-volume-high"></i></button>
+                <button class="btn-ghost" style="padding:8px 12px;"><i class="fa-solid fa-ellipsis"></i></button>
+              </div>
+            </div>
+            <div class="chat-msgs" id="ai-chat-msgs">
+              <div class="msg msg-ai">
+                👋 Hello Rajesh! I'm Nexo, your personalized AI nutrition assistant. Based on your diabetic profile, I've prepared a low-GI meal plan for today. How can I help you right now?
+              </div>
+              <div class="msg msg-user">
+                What can Dadi eat for dinner tonight?
+              </div>
+              <div class="msg msg-ai">
+                For Dadi (diabetic, low-sodium diet, age 68), I recommend: <br><br>
+                🥣 <strong>Methi Moong Dal</strong> — GI 28, no added salt<br>
+                🥦 <strong>Steamed Bhindi sabzi</strong> — insulin-regulating<br>
+                🌾 <strong>Bajra roti x2</strong> — low glycemic grain<br><br>
+                ✅ All ingredients are currently in your pantry!
+              </div>
+              <div class="msg msg-user">
+                Generate a shopping list for the week
+              </div>
+              <div class="msg msg-ai" id="typing-msg">
+                <span class="typing-dot"></span>
+                <span class="typing-dot"></span>
+                <span class="typing-dot"></span>
+              </div>
+            </div>
+            <div class="chat-input">
+              <input placeholder="Ask Nexo about meals, nutrition, family health…" />
+              <button class="chat-send"><i class="fa-solid fa-paper-plane"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ◈ SCENE 5: MEAL PLANNER ◈ -->
+    <div class="scene scroll-area" id="sc-meal">
+      <div class="meal-wrap">
+        <div class="rv" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <div>
+            <h2 style="font-size:28px;font-weight:900;color:var(--gray-900);letter-spacing:-1px;">Meal Planner</h2>
+            <p style="font-size:12px;color:var(--gray-500);font-weight:600;margin-top:3px;">AI-curated weekly plan · Rajesh's profile</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="bdg bdg-em"><i class="fa-solid fa-robot"></i> AI Generated</span>
+            <button class="btn-em" style="padding:10px 20px;font-size:12px;"><i class="fa-solid fa-wand-magic-sparkles"></i> Regenerate</button>
+          </div>
+        </div>
+
+        <!-- Day tabs -->
+        <div class="day-tabs rv">
+          <div class="day-tab active">Monday</div>
+          <div class="day-tab">Tuesday</div>
+          <div class="day-tab">Wednesday</div>
+          <div class="day-tab">Thursday</div>
+          <div class="day-tab">Friday</div>
+          <div class="day-tab">Saturday</div>
+          <div class="day-tab">Sunday</div>
+        </div>
+
+        <!-- Meal grid -->
+        <div class="meal-grid rv">
+          <!-- Breakfast -->
+          <div class="meal-time-card">
+            <div class="meal-time-header" style="background:var(--amber-l);">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <i class="fa-solid fa-sun" style="color:var(--amber);"></i>
+                <span style="font-size:13px;font-weight:800;color:var(--amber-d);">Breakfast</span>
+              </div>
+              <span class="lbl" style="color:var(--amber-d);">8:00 AM</span>
+            </div>
+            <div class="meal-item">
+              <div class="meal-thumb">🥣</div>
+              <div style="flex:1;">
+                <p style="font-size:13px;font-weight:800;color:var(--gray-900);">Oats Upma</p>
+                <div class="macro-bar-row">
+                  <span class="macro-pill mp-carb">Carb 42g</span>
+                  <span class="macro-pill mp-prot">Prot 8g</span>
+                  <span class="macro-pill mp-fat">Fat 4g</span>
+                </div>
+              </div>
+              <span class="lbl">320 kcal</span>
+            </div>
+            <div class="meal-item" style="background:var(--gray-50);">
+              <div class="meal-thumb">🍎</div>
+              <div style="flex:1;">
+                <p style="font-size:13px;font-weight:800;color:var(--gray-900);">Apple + Almonds</p>
+                <div class="macro-bar-row">
+                  <span class="macro-pill mp-carb">Carb 25g</span>
+                  <span class="macro-pill mp-fat">Fat 9g</span>
+                </div>
+              </div>
+              <span class="lbl">180 kcal</span>
+            </div>
+          </div>
+
+          <!-- Lunch -->
+          <div class="meal-time-card">
+            <div class="meal-time-header" style="background:var(--em-xl);">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <i class="fa-solid fa-cloud-sun" style="color:var(--em);"></i>
+                <span style="font-size:13px;font-weight:800;color:var(--em-d);">Lunch</span>
+              </div>
+              <span class="lbl" style="color:var(--em-d);">1:00 PM</span>
+            </div>
+            <div class="meal-item">
+              <div class="meal-thumb">🍛</div>
+              <div style="flex:1;">
+                <p style="font-size:13px;font-weight:800;color:var(--gray-900);">Millet Khichdi</p>
+                <div class="macro-bar-row">
+                  <span class="macro-pill mp-carb">Carb 55g</span>
+                  <span class="macro-pill mp-prot">Prot 14g</span>
+                  <span class="macro-pill mp-fat">Fat 6g</span>
+                </div>
+              </div>
+              <span class="lbl">380 kcal</span>
+            </div>
+            <div class="meal-item" style="background:var(--gray-50);">
+              <div class="meal-thumb">🥗</div>
+              <div style="flex:1;">
+                <p style="font-size:13px;font-weight:800;color:var(--gray-900);">Cucumber Raita</p>
+                <div class="macro-bar-row">
+                  <span class="macro-pill mp-prot">Prot 5g</span>
+                  <span class="macro-pill mp-fat">Fat 2g</span>
+                </div>
+              </div>
+              <span class="lbl">90 kcal</span>
+            </div>
+          </div>
+
+          <!-- Dinner -->
+          <div class="meal-time-card">
+            <div class="meal-time-header" style="background:var(--blue-l);">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <i class="fa-solid fa-moon" style="color:var(--blue);"></i>
+                <span style="font-size:13px;font-weight:800;color:var(--blue-d);">Dinner</span>
+              </div>
+              <span class="lbl" style="color:var(--blue-d);">7:30 PM</span>
+            </div>
+            <div class="meal-item">
+              <div class="meal-thumb">🫘</div>
+              <div style="flex:1;">
+                <p style="font-size:13px;font-weight:800;color:var(--gray-900);">Methi Moong Dal</p>
+                <div class="macro-bar-row">
+                  <span class="macro-pill mp-carb">Carb 38g</span>
+                  <span class="macro-pill mp-prot">Prot 18g</span>
+                </div>
+              </div>
+              <span class="lbl">280 kcal</span>
+            </div>
+            <div class="meal-item" style="background:var(--gray-50);">
+              <div class="meal-thumb">🌾</div>
+              <div style="flex:1;">
+                <p style="font-size:13px;font-weight:800;color:var(--gray-900);">Bajra Roti × 2</p>
+                <div class="macro-bar-row">
+                  <span class="macro-pill mp-carb">Carb 44g</span>
+                  <span class="macro-pill mp-fat">Fat 3g</span>
+                </div>
+              </div>
+              <span class="lbl">200 kcal</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Nutrition summary -->
+        <div class="nutrition-summary rv">
+          <div class="nu-stat">
+            <p style="font-size:36px;font-weight:900;letter-spacing:-2px;">1,450</p>
+            <p style="font-size:9px;opacity:.7;text-transform:uppercase;letter-spacing:1px;font-weight:700;">Total Calories</p>
+          </div>
+          <div class="nu-stat">
+            <p style="font-size:36px;font-weight:900;letter-spacing:-2px;">204g</p>
+            <p style="font-size:9px;opacity:.7;text-transform:uppercase;letter-spacing:1px;font-weight:700;">Carbohydrates</p>
+          </div>
+          <div class="nu-stat">
+            <p style="font-size:36px;font-weight:900;letter-spacing:-2px;">63g</p>
+            <p style="font-size:9px;opacity:.7;text-transform:uppercase;letter-spacing:1px;font-weight:700;">Protein</p>
+          </div>
+          <div class="nu-stat">
+            <p style="font-size:36px;font-weight:900;letter-spacing:-2px;">24g</p>
+            <p style="font-size:9px;opacity:.7;text-transform:uppercase;letter-spacing:1px;font-weight:700;">Healthy Fats</p>
+          </div>
+          <div style="text-align:right;">
+            <span class="bdg" style="background:rgba(255,255,255,.2);color:#fff;border-color:rgba(255,255,255,.2);font-size:10px;"><i class="fa-solid fa-shield-heart"></i> Diabetic-Safe Plan</span>
+            <br><br>
+            <button class="btn-em" style="background:rgba(255,255,255,.2);font-size:11px;padding:10px 18px;"><i class="fa-solid fa-share-nodes"></i> Share Plan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ◈ SCENE 6: PANTRY ◈ -->
+    <div class="scene scroll-area" id="sc-pantry">
+      <div class="pantry-wrap">
+        <div class="rv" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div>
+            <h2 style="font-size:28px;font-weight:900;color:var(--gray-900);letter-spacing:-1px;">Smart Pantry</h2>
+            <p style="font-size:12px;color:var(--gray-500);font-weight:600;margin-top:3px;">AI-monitored inventory · 18 items tracked</p>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <span class="bdg bdg-amber"><i class="fa-solid fa-triangle-exclamation"></i> 3 Low Stock</span>
+            <button class="btn-em" style="padding:10px 18px;font-size:12px;"><i class="fa-solid fa-cart-plus"></i> Buy Now</button>
+          </div>
+        </div>
+
+        <div class="alert-strip rv">
+          <i class="fa-solid fa-bell" style="color:var(--red);font-size:18px;"></i>
+          <div style="flex:1;">
+            <p style="font-size:12px;font-weight:800;color:var(--red-d);">Expiry Alerts: Spinach expires in 1 day · Curd expires today!</p>
+            <p style="font-size:10px;color:var(--red);font-weight:600;margin-top:2px;">Nexo AI has already adjusted today's meal plan to use these items first.</p>
+          </div>
+          <button class="btn-ghost" style="padding:8px 14px;font-size:11px;color:var(--red);border-color:#fecaca;background:var(--red-l);">Use Now</button>
+        </div>
+
+        <div class="pantry-grid rv">
+          <!-- items -->
+          <div class="pantry-item">
+            <div class="pi-icon" style="background:var(--em-l);">🌾</div>
+            <div style="flex:1;">
+              <p style="font-size:13px;font-weight:800;color:var(--gray-900);">Millet (Bajra)</p>
+              <p style="font-size:10px;color:var(--gray-500);font-weight:600;">2.5 kg · <span class="exp-badge exp-good">Fresh</span></p>
+              <div class="stock-bar"><div class="stock-fill stock-ok" style="width:80%"></div></div>
+            </div>
+          </div>
+          <div class="pantry-item">
+            <div class="pi-icon" style="background:#fef3c7;">🌿</div>
+            <div style="flex:1;">
+              <p style="font-size:13px;font-weight:800;color:var(--gray-900);">Methi Leaves</p>
+              <p style="font-size:10px;color:var(--gray-500);font-weight:600;">150g · <span class="exp-badge exp-soon">Exp: 2 days</span></p>
+              <div class="stock-bar"><div class="stock-fill stock-low" style="width:40%"></div></div>
+            </div>
+          </div>
+          <div class="pantry-item" style="border-color:#fecaca;">
+            <div class="pi-icon" style="background:var(--red-l);">🥬</div>
+            <div style="flex:1;">
+              <p style="font-size:13px;font-weight:800;color:var(--gray-900);">Spinach</p>
+              <p style="font-size:10px;color:var(--red);font-weight:700;">100g · <span class="exp-badge exp-bad">Exp: Today!</span></p>
+              <div class="stock-bar"><div class="stock-fill stock-out" style="width:15%"></div></div>
+            </div>
+          </div>
+          <div class="pantry-item">
+            <div class="pi-icon" style="background:#eff6ff;">🫘</div>
+            <div style="flex:1;">
+              <p style="font-size:13px;font-weight:800;color:var(--gray-900);">Moong Dal</p>
+              <p style="font-size:10px;color:var(--gray-500);font-weight:600;">1.2 kg · <span class="exp-badge exp-good">Fresh</span></p>
+              <div class="stock-bar"><div class="stock-fill stock-ok" style="width:65%"></div></div>
+            </div>
+          </div>
+          <div class="pantry-item">
+            <div class="pi-icon" style="background:var(--em-l);">🥛</div>
+            <div style="flex:1;">
+              <p style="font-size:13px;font-weight:800;color:var(--gray-900);">Curd (Low-fat)</p>
+              <p style="font-size:10px;color:var(--amber);font-weight:700;">400g · <span class="exp-badge exp-bad">Exp: Today</span></p>
+              <div class="stock-bar"><div class="stock-fill stock-low" style="width:30%"></div></div>
+            </div>
+          </div>
+          <div class="pantry-item">
+            <div class="pi-icon" style="background:#fff7ed;">🧅</div>
+            <div style="flex:1;">
+              <p style="font-size:13px;font-weight:800;color:var(--gray-900);">Onion</p>
+              <p style="font-size:10px;color:var(--gray-500);font-weight:600;">800g · <span class="exp-badge exp-good">Fresh</span></p>
+              <div class="stock-bar"><div class="stock-fill stock-ok" style="width:75%"></div></div>
+            </div>
+          </div>
+          <div class="pantry-item">
+            <div class="pi-icon" style="background:#f5f3ff;">🫚</div>
+            <div style="flex:1;">
+              <p style="font-size:13px;font-weight:800;color:var(--gray-900);">Olive Oil</p>
+              <p style="font-size:10px;color:var(--gray-500);font-weight:600;">300 ml · <span class="exp-badge exp-good">Fresh</span></p>
+              <div class="stock-bar"><div class="stock-fill stock-ok" style="width:50%"></div></div>
+            </div>
+          </div>
+          <div class="pantry-item">
+            <div class="pi-icon" style="background:var(--red-l);">🌶</div>
+            <div style="flex:1;">
+              <p style="font-size:13px;font-weight:800;color:var(--gray-900);">Green Chilli</p>
+              <p style="font-size:10px;color:var(--gray-500);font-weight:600;">60g · <span class="exp-badge exp-soon">Exp: 3 days</span></p>
+              <div class="stock-bar"><div class="stock-fill stock-low" style="width:25%"></div></div>
+            </div>
+          </div>
+          <div class="pantry-item">
+            <div class="pi-icon" style="background:#ecfdf5;">🫛</div>
+            <div style="flex:1;">
+              <p style="font-size:13px;font-weight:800;color:var(--gray-900);">Sprouts (Mixed)</p>
+              <p style="font-size:10px;color:var(--gray-500);font-weight:600;">200g · <span class="exp-badge exp-good">Fresh</span></p>
+              <div class="stock-bar"><div class="stock-fill stock-ok" style="width:60%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ◈ SCENE 7: HEALTH REPORT ◈ -->
+    <div class="scene scroll-area" id="sc-health">
+      <div class="health-wrap">
+        <div class="rv" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+          <div>
+            <h2 style="font-size:28px;font-weight:900;color:var(--gray-900);letter-spacing:-1px;">Health Report</h2>
+            <p style="font-size:12px;color:var(--gray-500);font-weight:600;margin-top:3px;">Rajesh Kumar · Last updated: Today</p>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn-ghost"><i class="fa-solid fa-file-medical"></i> Upload Report</button>
+            <button class="btn-em" style="padding:10px 20px;font-size:12px;"><i class="fa-solid fa-share-nodes"></i> Share with Doctor</button>
+          </div>
+        </div>
+
+        <div class="health-grid rv">
+          <!-- Blood Sugar -->
+          <div class="health-metric">
+            <p class="hm-label">Blood Sugar (FBS)</p>
+            <div style="display:flex;align-items:baseline;">
+              <span class="hm-value" style="color:var(--amber);">108</span>
+              <span class="hm-unit">mg/dL</span>
+            </div>
+            <div class="hm-trend trend-up"><i class="fa-solid fa-arrow-trend-down"></i> ↓ 12 from last week (Good)</div>
+            <div style="margin-top:14px;">
+              <div class="prog-track" style="background:#fef3c7;">
+                <div style="height:5px;background:var(--amber);border-radius:5px;width:72%"></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--gray-400);font-weight:700;margin-top:4px;text-transform:uppercase;letter-spacing:1px;">
+                <span>70</span><span>Normal &lt;100</span><span>125</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- BP -->
+          <div class="health-metric">
+            <p class="hm-label">Blood Pressure</p>
+            <div style="display:flex;align-items:baseline;">
+              <span class="hm-value" style="color:var(--em);">118</span>
+              <span class="hm-unit">/76 mmHg</span>
+            </div>
+            <div class="hm-trend trend-up"><i class="fa-solid fa-circle-check"></i> Optimal range</div>
+            <div style="margin-top:14px;">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <div style="background:var(--em-xl);border:1px solid #a7f3d0;border-radius:10px;padding:10px;text-align:center;">
+                  <p style="font-size:22px;font-weight:900;color:var(--em);">118</p>
+                  <p style="font-size:9px;color:var(--gray-500);font-weight:700;text-transform:uppercase;">Systolic</p>
+                </div>
+                <div style="background:var(--em-xl);border:1px solid #a7f3d0;border-radius:10px;padding:10px;text-align:center;">
+                  <p style="font-size:22px;font-weight:900;color:var(--em);">76</p>
+                  <p style="font-size:9px;color:var(--gray-500);font-weight:700;text-transform:uppercase;">Diastolic</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BMI -->
+          <div class="health-metric">
+            <p class="hm-label">BMI Score</p>
+            <div style="display:flex;align-items:baseline;">
+              <span class="hm-value" style="color:var(--blue);">24.8</span>
+              <span class="hm-unit">kg/m²</span>
+            </div>
+            <div class="hm-trend" style="color:var(--blue);"><i class="fa-solid fa-circle-check"></i> Healthy Range (18.5–24.9)</div>
+            <div style="margin-top:14px;position:relative;">
+              <div class="prog-track" style="background:var(--gray-100);height:8px;">
+                <div style="height:8px;background:linear-gradient(90deg,var(--em),var(--amber),var(--red));border-radius:5px;width:100%;"></div>
+                <div style="position:absolute;top:-4px;left:72%;width:16px;height:16px;background:#fff;border:2px solid var(--blue);border-radius:50%;transform:translateX(-50%);"></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--gray-400);font-weight:700;margin-top:8px;text-transform:uppercase;letter-spacing:1px;">
+                <span>Under</span><span>Normal</span><span>Overweight</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vitals row -->
+        <div class="vitals-row rv">
+          <div class="vital-card">
+            <p class="lbl" style="margin-bottom:8px;"><i class="fa-solid fa-heart-pulse" style="color:var(--red);"></i> Resting HR</p>
+            <p style="font-size:28px;font-weight:900;color:var(--gray-900);">72 <span style="font-size:11px;font-weight:600;color:var(--gray-400);">bpm</span></p>
+            <span class="bdg bdg-em" style="margin-top:8px;font-size:8px;">Normal</span>
+          </div>
+          <div class="vital-card">
+            <p class="lbl" style="margin-bottom:8px;"><i class="fa-solid fa-dumbbell" style="color:var(--blue);"></i> Activity</p>
+            <p style="font-size:28px;font-weight:900;color:var(--gray-900);">6,240 <span style="font-size:11px;font-weight:600;color:var(--gray-400);">steps</span></p>
+            <span class="bdg bdg-blue" style="margin-top:8px;font-size:8px;">62% Goal</span>
+          </div>
+          <div class="vital-card">
+            <p class="lbl" style="margin-bottom:8px;"><i class="fa-solid fa-moon" style="color:#9333ea;"></i> Sleep</p>
+            <p style="font-size:28px;font-weight:900;color:var(--gray-900);">7.2 <span style="font-size:11px;font-weight:600;color:var(--gray-400);">hours</span></p>
+            <span class="bdg bdg-em" style="margin-top:8px;font-size:8px;">Good</span>
+          </div>
+          <div class="vital-card">
+            <p class="lbl" style="margin-bottom:8px;"><i class="fa-solid fa-fire" style="color:var(--amber);"></i> Calories Burned</p>
+            <p style="font-size:28px;font-weight:900;color:var(--gray-900);">420 <span style="font-size:11px;font-weight:600;color:var(--gray-400);">kcal</span></p>
+            <span class="bdg bdg-amber" style="margin-top:8px;font-size:8px;">Below target</span>
+          </div>
+        </div>
+
+        <!-- AI Recommendations -->
+        <div class="rv" style="margin-top:4px;">
+          <p class="lbl" style="margin-bottom:10px;"><i class="fa-solid fa-robot" style="color:var(--em);"></i> NexoAI Health Recommendations</p>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div class="health-rec">
+              <div class="rec-dot"></div>
+              <p style="font-size:12px;font-weight:700;color:var(--gray-800);">Blood sugar is borderline high — today's meal plan has been optimized to low-GI foods (GI &lt;55). Avoid rice and maida today.</p>
+            </div>
+            <div class="health-rec">
+              <div class="rec-dot"></div>
+              <p style="font-size:12px;font-weight:700;color:var(--gray-800);">Step count is below 10,000 goal. Try a 20-minute evening walk after dinner to improve insulin sensitivity.</p>
+            </div>
+            <div class="health-rec">
+              <div class="rec-dot" style="background:var(--amber);"></div>
+              <p style="font-size:12px;font-weight:700;color:var(--gray-800);">Dadi's sodium intake yesterday was 2,800mg — over the 2,000mg limit. Today's dinner has been adjusted to zero-salt preparation.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ◈ SCENE 8: IOT KITCHEN ◈ -->
+    <div class="scene scroll-area" id="sc-iot">
+      <div class="iot-wrap">
+        <div class="rv" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div>
+            <h2 style="font-size:28px;font-weight:900;color:var(--gray-900);letter-spacing:-1px;">Smart Kitchen</h2>
+            <p style="font-size:12px;color:var(--gray-500);font-weight:600;margin-top:3px;">IoT-connected appliances · NexoChef Studio</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="bdg bdg-em"><i class="fa-solid fa-wifi"></i> 4 Online</span>
+            <span class="bdg" style="background:var(--gray-100);color:var(--gray-500);border-color:var(--gray-200);">2 Offline</span>
+          </div>
+        </div>
+
+        <div class="iot-grid rv">
+          <!-- Fridge -->
+          <div class="iot-card">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:4px;">
+              <div class="iot-icon iot-on"><i class="fa-solid fa-snowflake"></i></div>
+              <button class="iot-toggle on" id="iot-fridge"></button>
+            </div>
+            <h4 style="font-size:15px;font-weight:800;color:var(--gray-900);">Smart Fridge</h4>
+            <p style="font-size:10px;color:var(--gray-500);font-weight:600;margin:4px 0 10px;">Samsung Family Hub</p>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;">
+                <span style="color:var(--gray-600);">Temp</span><span style="color:var(--em);">4°C · Optimal</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;">
+                <span style="color:var(--gray-600);">Freshness Scan</span><span style="color:var(--em);">18 items tracked</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;">
+                <span style="color:var(--gray-600);">Expiry Alerts</span><span style="color:var(--amber);">2 expiring soon</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Smart countertop -->
+          <div class="iot-card">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:4px;">
+              <div class="iot-icon iot-on"><i class="fa-solid fa-scale-balanced"></i></div>
+              <button class="iot-toggle on"></button>
+            </div>
+            <h4 style="font-size:15px;font-weight:800;color:var(--gray-900);">Smart Scale</h4>
+            <p style="font-size:10px;color:var(--gray-500);font-weight:600;margin:4px 0 10px;">Nutrition Counter · Active</p>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;">
+                <span style="color:var(--gray-600);">Last Weighed</span><span style="color:var(--em);">Bajra 250g</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;">
+                <span style="color:var(--gray-600);">Nutrition Read</span><span style="color:var(--em);">Calories: 840</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;">
+                <span style="color:var(--gray-600);">Auto-log to app</span><span style="color:var(--em);">✓ Enabled</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Nutrient Dispenser -->
+          <div class="iot-card">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:4px;">
+              <div class="iot-icon iot-on"><i class="fa-solid fa-flask"></i></div>
+              <button class="iot-toggle on"></button>
+            </div>
+            <h4 style="font-size:15px;font-weight:800;color:var(--gray-900);">Nutrient Dispenser</h4>
+            <p style="font-size:10px;color:var(--gray-500);font-weight:600;margin:4px 0 10px;">Auto-supplement · Active</p>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;">
+                <span style="color:var(--gray-600);">Today's Dose</span><span style="color:var(--em);">Vit D3 · Omega-3</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;">
+                <span style="color:var(--gray-600);">Schedule</span><span style="color:var(--em);">8:30 AM · Done ✓</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;">
+                <span style="color:var(--gray-600);">Refill Alert</span><span style="color:var(--amber);">5 days left</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Herb Garden -->
+          <div class="iot-card">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:4px;">
+              <div class="iot-icon iot-on"><i class="fa-solid fa-seedling"></i></div>
+              <button class="iot-toggle on"></button>
+            </div>
+            <h4 style="font-size:15px;font-weight:800;color:var(--gray-900);">Herb Garden</h4>
+            <p style="font-size:10px;color:var(--gray-500);font-weight:600;margin:4px 0 10px;">Indoor smart planter · Growing</p>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;">
+                <span style="color:var(--gray-600);">Active Plants</span><span style="color:var(--em);">Tulsi · Mint · Curry</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;">
+                <span style="color:var(--gray-600);">Moisture</span><span style="color:var(--em);">72% · Optimal</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;">
+                <span style="color:var(--gray-600);">Harvest Ready</span><span style="color:var(--em);">Mint in 2 days</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Robotic Chef -->
+          <div class="iot-card" style="opacity:.7;">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:4px;">
+              <div class="iot-icon iot-off"><i class="fa-solid fa-robot"></i></div>
+              <button class="iot-toggle off"></button>
+            </div>
+            <h4 style="font-size:15px;font-weight:800;color:var(--gray-500);">Robotic Chef</h4>
+            <p style="font-size:10px;color:var(--gray-400);font-weight:600;margin:4px 0 10px;">NexoBot v1 · Coming 2025</p>
+            <span class="bdg bdg-amber">🔜 Pre-order Now</span>
+          </div>
+
+          <!-- Precision Station -->
+          <div class="iot-card" style="opacity:.7;">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:4px;">
+              <div class="iot-icon iot-off"><i class="fa-solid fa-temperature-half"></i></div>
+              <button class="iot-toggle off"></button>
+            </div>
+            <h4 style="font-size:15px;font-weight:800;color:var(--gray-500);">Precision Cooker</h4>
+            <p style="font-size:10px;color:var(--gray-400);font-weight:600;margin:4px 0 10px;">Sous-vide Nutrition Lock · Offline</p>
+            <span class="bdg bdg-blue">🔜 Coming Q3 2025</span>
+          </div>
+        </div>
+
+        <!-- Sensor data -->
+        <div class="sensor-row rv">
+          <div class="sensor-card">
+            <p class="lbl" style="color:rgba(255,255,255,.4);margin-bottom:8px;">Kitchen Air Quality</p>
+            <div class="sensor-val" style="color:#4ade80;">98</div>
+            <p style="font-size:11px;color:rgba(255,255,255,.5);font-weight:600;margin-top:4px;">AQI Index · Excellent</p>
+            <div style="height:4px;background:rgba(255,255,255,.1);border-radius:4px;margin-top:10px;overflow:hidden;">
+              <div style="height:100%;background:#4ade80;width:98%;border-radius:4px;"></div>
+            </div>
+          </div>
+          <div class="sensor-card">
+            <p class="lbl" style="color:rgba(255,255,255,.4);margin-bottom:8px;">Fridge Temperature</p>
+            <div class="sensor-val" style="color:#60a5fa;">4°C</div>
+            <p style="font-size:11px;color:rgba(255,255,255,.5);font-weight:600;margin-top:4px;">Optimal food preservation zone</p>
+            <div style="height:4px;background:rgba(255,255,255,.1);border-radius:4px;margin-top:10px;overflow:hidden;">
+              <div style="height:100%;background:#60a5fa;width:60%;border-radius:4px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ◈ SCENE 9: PITCH ◈ -->
+    <div class="scene scroll-area" id="sc-pitch">
+      <div class="pitch-wrap">
+        <div class="rv" style="margin-bottom:8px;">
+          <h2 style="font-size:28px;font-weight:900;color:var(--gray-900);letter-spacing:-1px;">Market Opportunity</h2>
+          <p style="font-size:13px;color:var(--gray-500);font-weight:600;margin-top:4px;">NexoChef addresses India's largest unmet health need</p>
+        </div>
+
+        <div class="stat-hero-grid rv">
+          <div class="stat-hero-card">
+            <div class="stat-big" id="p-stat1">0</div>
+            <p style="font-size:13px;font-weight:800;color:var(--gray-700);margin-top:4px;">Million Diabetics in India</p>
+            <p style="font-size:11px;color:var(--gray-500);font-weight:600;margin-top:6px;">World's largest diabetic population</p>
+            <span class="bdg bdg-red" style="margin-top:8px;"><i class="fa-solid fa-chart-line"></i> Growing 11% YoY</span>
+          </div>
+          <div class="stat-hero-card">
+            <div class="stat-big" style="color:var(--amber);" id="p-stat2">0%</div>
+            <p style="font-size:13px;font-weight:800;color:var(--gray-700);margin-top:4px;">Of Population Undernourished</p>
+            <p style="font-size:11px;color:var(--gray-500);font-weight:600;margin-top:6px;">Despite food surplus in India</p>
+            <span class="bdg bdg-amber" style="margin-top:8px;"><i class="fa-solid fa-triangle-exclamation"></i> 190M people</span>
+          </div>
+          <div class="stat-hero-card">
+            <div class="stat-big" style="color:var(--blue);" id="p-stat3">$0B</div>
+            <p style="font-size:13px;font-weight:800;color:var(--gray-700);margin-top:4px;">Smart Kitchen Market by 2030</p>
+            <p style="font-size:11px;color:var(--gray-500);font-weight:600;margin-top:6px;">Global AI nutrition TAM</p>
+            <span class="bdg bdg-blue" style="margin-top:8px;"><i class="fa-solid fa-arrow-trend-up"></i> 28% CAGR</span>
+          </div>
+        </div>
+
+        <!-- Bar chart -->
+        <div class="card rv" style="padding:24px 28px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+            <p style="font-size:15px;font-weight:800;color:var(--gray-900);">Smart Kitchen Market Growth ($B)</p>
+            <span class="bdg bdg-em">2024–2031</span>
+          </div>
+          <div class="bar-chart" id="pitch-chart"></div>
+          <div style="display:flex;justify-content:space-between;margin-top:8px;">
+            <span class="lbl">2024</span><span class="lbl">2025</span><span class="lbl">2026</span><span class="lbl">2027</span><span class="lbl">2028</span><span class="lbl">2029</span><span class="lbl">2030</span><span class="lbl">2031</span>
+          </div>
+        </div>
+
+        <!-- USP grid -->
+        <div class="usp-grid rv">
+          <div class="usp-card">
+            <div class="ai-feat-icon" style="background:var(--em-l);color:var(--em);width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:10px;"><i class="fa-solid fa-brain"></i></div>
+            <p style="font-size:14px;font-weight:800;color:var(--gray-900);margin-bottom:4px;">AI-First Nutrition</p>
+            <p style="font-size:11px;color:var(--gray-500);font-weight:600;line-height:1.5;">Gemini-powered personalized meal plans from medical data & preferences</p>
+          </div>
+          <div class="usp-card">
+            <div class="ai-feat-icon" style="background:var(--blue-l);color:var(--blue);width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:10px;"><i class="fa-solid fa-users"></i></div>
+            <p style="font-size:14px;font-weight:800;color:var(--gray-900);margin-bottom:4px;">Family Health OS</p>
+            <p style="font-size:11px;color:var(--gray-500);font-weight:600;line-height:1.5;">India's only platform managing the entire household's nutrition under one roof</p>
+          </div>
+          <div class="usp-card">
+            <div class="ai-feat-icon" style="background:var(--amber-l);color:var(--amber-d);width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:10px;"><i class="fa-solid fa-plug-circle-bolt"></i></div>
+            <p style="font-size:14px;font-weight:800;color:var(--gray-900);margin-bottom:4px;">End-to-End IoT</p>
+            <p style="font-size:11px;color:var(--gray-500);font-weight:600;line-height:1.5;">Smart kitchen appliances connected to nutrition engine — from fridge to plate</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ◈ SCENE 10: OUTRO ◈ -->
+    <div class="scene" id="sc-out">
+      <div class="outro-c">
+        <div class="outro-logo rvS"><i class="fa-solid fa-mortar-pestle"></i></div>
+        <div class="outro-brand rv">NexoChef</div>
+        <div class="outro-tag rv">Every Kitchen. A Health System.</div>
+        <div class="outro-pills rv">
+          <span class="outro-pill">Personalized</span>
+          <span class="outro-pill">Preventive</span>
+          <span class="outro-pill">Practical</span>
+          <span class="outro-pill">For Every Family</span>
+        </div>
+        <button class="outro-cta rv"><i class="fa-solid fa-rocket"></i> &nbsp;Join the Waitlist</button>
+        <div class="tagline-row rv">
+          <span class="tagline-item"><i class="fa-solid fa-check-circle"></i> 4-member family profiles</span>
+          <span class="tagline-item"><i class="fa-solid fa-check-circle"></i> Gemini AI powered</span>
+          <span class="tagline-item"><i class="fa-solid fa-check-circle"></i> IoT kitchen sync</span>
+          <span class="tagline-item"><i class="fa-solid fa-check-circle"></i> Medical report reader</span>
+        </div>
+        <p class="rv" style="margin-top:24px;font-size:12px;color:rgba(255,255,255,.6);font-weight:600;letter-spacing:1px;">
+          Made with 💚 in India &nbsp;·&nbsp; nexochef.ai
+        </p>
+      </div>
+    </div>
+
+  </div><!-- /scene-wrap -->
+
+  <!-- ══ HUD ══ -->
+  <div id="hud">
+    <button class="hbtn" onclick="DEMO.prev()" title="Previous">◀</button>
+    <button class="hbtn" id="btn-play2" onclick="DEMO.togglePause()" title="Pause">⏸</button>
+    <button class="hbtn" onclick="DEMO.skip()" title="Next">▶</button>
+    <div class="prog-area">
+      <div class="prog-bar-wrap"><div class="prog-bar-fill" id="prog-fill"></div></div>
+      <div class="scene-tabs" id="scene-tabs"></div>
+    </div>
+    <div class="hud-r" id="hud-timer">00:00</div>
+    <button class="hbtn" onclick="DEMO.restart()" title="Restart">↺</button>
+  </div>
+
+</div><!-- /stage -->
+
+<script>
+/* ════════════════════════════════════════════════
+   NEXOCHEF DEMO ENGINE
+════════════════════════════════════════════════ */
+const SCENES = ['sc-intro','sc-dash','sc-family','sc-ai','sc-meal','sc-pantry','sc-health','sc-iot','sc-pitch','sc-out'];
+const SCENE_NAMES = ['Intro','Dashboard','Family Hub','AI Assistant','Meal Planner','Pantry','Health Report','Smart Kitchen','Market Pitch','Outro'];
+let curScene = -1;
+let paused = false;
+let restartTimer = null;
+const clkIds = [];
+
+const G = id => document.getElementById(id);
+
+/* ── Voice-over ── */
+const VO = {
+  on: true,
+  utt: null,
+  say(text, cb) {
+    this.stop();
+    if (!this.on || !window.speechSynthesis) { setTimeout(cb||(() => {}), 100); return; }
+    this.utt = new SpeechSynthesisUtterance(text);
+    this.utt.rate = 0.95;
+    this.utt.pitch = 1;
+    this.utt.volume = 0.85;
+    const voices = window.speechSynthesis.getVoices();
+    const pref = voices.find(v => v.name.includes('Google') && v.lang.startsWith('en')) || voices.find(v => v.lang.startsWith('en'));
+    if (pref) this.utt.voice = pref;
+    if (cb) this.utt.onend = cb;
+    window.speechSynthesis.speak(this.utt);
+  },
+  stop() { if (window.speechSynthesis) window.speechSynthesis.cancel(); }
+};
+
+/* ── HUD ── */
+function buildHUD() {
+  const tabs = G('scene-tabs');
+  SCENES.forEach((_, i) => {
+    const t = document.createElement('div');
+    t.className = 'stab';
+    t.title = SCENE_NAMES[i];
+    t.onclick = () => jumpTo(i);
+    tabs.appendChild(t);
+  });
+}
+function updateHUD(idx) {
+  const total = SCENES.length;
+  const pct = ((idx + 1) / total) * 100;
+  G('prog-fill').style.width = pct + '%';
+  G('scene-lbl').textContent = SCENE_NAMES[idx].toUpperCase();
+  document.querySelectorAll('.stab').forEach((t, i) => {
+    t.className = 'stab' + (i < idx ? ' done' : i === idx ? ' cur' : '');
+  });
+}
+let clockStart = null;
+function startClock(id) {
+  clockStart = Date.now();
+  const id_ = setInterval(() => {
+    const s = Math.floor((Date.now() - clockStart) / 1000);
+    const mm = String(Math.floor(s/60)).padStart(2,'0');
+    const ss = String(s%60).padStart(2,'0');
+    G('hud-timer').textContent = mm+':'+ss;
+  }, 1000);
+  clkIds.push(id_);
+}
+
+/* ── Scene switch ── */
+function goScene(id) {
+  document.querySelectorAll('.scene').forEach(s => s.classList.remove('ACTIVE'));
+  const el = G(id);
+  if (el) { el.scrollTop = 0; el.classList.add('ACTIVE'); }
+}
+function showClass(sel, delay) {
+  setTimeout(() => {
+    document.querySelectorAll(`.ACTIVE ${sel}`).forEach((el, i) => {
+      setTimeout(() => el.classList.add('on'), i * 80);
+    });
+  }, delay || 100);
+}
+
+/* ── Counter animator ── */
+function animateCounter(el, target, suffix, duration) {
+  let start = null;
+  const step = ts => {
+    if (!start) start = ts;
+    const progress = Math.min((ts - start) / duration, 1);
+    const val = Math.floor(progress * target);
+    el.textContent = val + suffix;
+    if (progress < 1) requestAnimationFrame(step);
+    else el.textContent = target + suffix;
+  };
+  requestAnimationFrame(step);
+}
+
+/* ═══ RUNNERS ═══ */
+
+/* ── INTRO ── */
+function runIntro() {
+  if(paused) return;
+  curScene = 0; updateHUD(0); goScene('sc-intro');
+  startClock('intro-clk');
+  setTimeout(() => document.getElementById('intro-logo').classList.add('on'), 300);
+  showClass('.rv', 700);
+  [1,2,3,4].forEach(n => {
+    setTimeout(() => { const b = G('bl'+n); if(b) b.classList.add('on'); }, 900 + n*350);
+  });
+  VO.say("Welcome to NexoChef — India's first AI-powered preventive nutrition platform. Your kitchen becomes a complete health system. Personalized for every family member.", () => {
+    setTimeout(() => { if(!paused) runDash(); }, 1200);
+  });
+}
+
+/* ── DASHBOARD ── */
+function runDash() {
+  if(paused) return;
+  curScene = 1; updateHUD(1); goScene('sc-dash');
+  startClock('dash-clk');
+  showClass('.rv', 150);
+  setTimeout(() => {
+    const bar = G('cal-bar');
+    if (bar) bar.style.width = '69%';
+  }, 600);
+  VO.say("NexoChef's main dashboard gives Rajesh a complete overview of his daily nutrition. Calories consumed versus his 2,100 target, hydration tracking, and AI-verified recipe recommendations based on his diabetic health profile and available pantry ingredients.", () => {
+    setTimeout(() => { if(!paused) runFamily(); }, 1200);
+  });
+}
+
+/* ── FAMILY HUB ── */
+function runFamily() {
+  if(paused) return;
+  curScene = 2; updateHUD(2); goScene('sc-family');
+  startClock('fam-clk');
+  showClass('.rv', 150);
+  VO.say("NexoChef's Family Hub is a game-changer. Every household member gets their own personalized health profile. Rajesh's wife Priya on a vegan weight-loss plan, son Aarav with his nut allergy flagged, and Dadi with her diabetes and low-sodium requirements — all managed from one dashboard. Add new members instantly.", () => {
+    setTimeout(() => { if(!paused) runAI(); }, 1200);
+  });
+}
+
+/* ── AI ASSISTANT ── */
+function runAI() {
+  if(paused) return;
+  curScene = 3; updateHUD(3); goScene('sc-ai');
+  startClock('ai-clk');
+  showClass('.rv', 150);
+  // Animate typing → response
+  setTimeout(() => {
+    const typing = G('typing-msg');
+    if (typing) {
+      setTimeout(() => {
+        typing.className = 'msg msg-ai';
+        typing.innerHTML = '📋 <strong>Weekly Shopping List for the family:</strong><br><br>🥬 Spinach 500g · Methi 300g<br>🫘 Moong dal 2kg · Bajra 1kg<br>🐟 Pomfret 600g (for Priya)<br>🥛 Low-fat curd 1L<br>🌾 Oats 1kg · Almonds 200g<br><br>✅ Saved to grocery app. Estimated cost: ₹820';
+      }, 2000);
+    }
+  }, 1000);
+  VO.say("Nexo AI is NexoChef's personalized AI assistant — powered by Google Gemini. It knows Rajesh's diabetic profile, manages all four family member contexts, reads medical reports, generates custom recipes from pantry items, and provides step-by-step voice-guided cooking. Ask it anything — it responds for the right person.", () => {
+    setTimeout(() => { if(!paused) runMeal(); }, 1200);
+  });
+}
+
+/* ── MEAL PLANNER ── */
+function runMeal() {
+  if(paused) return;
+  curScene = 4; updateHUD(4); goScene('sc-meal');
+  startClock('meal-clk');
+  showClass('.rv', 150);
+  VO.say("The AI Meal Planner generates a full week's personalized plan for each family member. For Rajesh — low-GI breakfast, diabetic-safe lunch, and a high-fiber dinner. Every meal is macro-balanced, allergy-checked, and optimized against available pantry stock. Regenerate any day with one tap.", () => {
+    setTimeout(() => { if(!paused) runPantry(); }, 1200);
+  });
+}
+
+/* ── PANTRY ── */
+function runPantry() {
+  if(paused) return;
+  curScene = 5; updateHUD(5); goScene('sc-pantry');
+  startClock('pantry-clk');
+  showClass('.rv', 150);
+  VO.say("The Smart Pantry AI monitors 18 ingredients in real-time — expiry dates, stock levels, and freshness. When Spinach is about to expire, Nexo automatically adjusts today's dinner to use it first, eliminating food waste. Low stock triggers automatic grocery alerts to your phone.", () => {
+    setTimeout(() => { if(!paused) runHealth(); }, 1200);
+  });
+}
+
+/* ── HEALTH ── */
+function runHealth() {
+  if(paused) return;
+  curScene = 6; updateHUD(6); goScene('sc-health');
+  startClock('health-clk');
+  showClass('.rv', 150);
+  VO.say("NexoChef's Health Report reads real medical lab data. Rajesh's blood sugar has dropped 12 points this week — the AI is working. Dadi's sodium was high yesterday, so today's meal plan has been auto-adjusted to zero-salt. This is preventive healthcare operating at the kitchen level.", () => {
+    setTimeout(() => { if(!paused) runIoT(); }, 1200);
+  });
+}
+
+/* ── IOT ── */
+function runIoT() {
+  if(paused) return;
+  curScene = 7; updateHUD(7); goScene('sc-iot');
+  startClock('iot-clk');
+  showClass('.rv', 150);
+  VO.say("NexoChef's IoT kitchen connects smart appliances into one nutrition ecosystem. The Smart Fridge monitors freshness of 18 items. The Nutrition Scale auto-logs ingredients as you cook. The Herb Garden grows Tulsi, Mint and Curry leaves fresh. And the Nutrient Dispenser auto-schedules your family's supplements.", () => {
+    setTimeout(() => { if(!paused) runPitch(); }, 1200);
+  });
+}
+
+/* ── PITCH ── */
+function runPitch() {
+  if(paused) return;
+  curScene = 8; updateHUD(8); goScene('sc-pitch');
+  startClock('pitch-clk');
+  showClass('.rv', 150);
+  // Animate stats
+  setTimeout(() => {
+    const s1 = G('p-stat1'), s2 = G('p-stat2'), s3 = G('p-stat3');
+    if(s1) animateCounter(s1, 101, 'M', 1400);
+    if(s2) animateCounter(s2, 14, '%', 1200);
+    if(s3) {
+      let start = null;
+      const step = ts => {
+        if(!start) start = ts;
+        const p = Math.min((ts-start)/1300,1);
+        s3.textContent = '$' + (p*80).toFixed(0) + 'B';
+        if(p<1) requestAnimationFrame(step);
+        else s3.textContent = '$80B';
+      };
+      requestAnimationFrame(step);
+    }
+  }, 400);
+  // Bar chart
+  setTimeout(() => {
+    const chart = G('pitch-chart');
+    if(chart) {
+      chart.innerHTML='';
+      const data=[35,42,50,58,65,70,76,83];
+      const maxH=90, maxV=Math.max(...data);
+      data.forEach((v,i) => {
+        const b = document.createElement('div');
+        b.className = 'b-bar';
+        b.style.height = '4px';
+        b.style.flex = '1';
+        b.style.transition = `height 1.2s cubic-bezier(.22,1,.36,1) ${i*0.08}s`;
+        chart.appendChild(b);
+        setTimeout(() => { b.style.height = (v/maxV*maxH)+'px'; }, 200);
+      });
+    }
+  }, 500);
+  VO.say("NexoChef targets a massive opportunity. India has 101 million diabetics. 14% of the population is undernourished while food goes to waste. The global smart kitchen market reaches 80 billion dollars by 2030. NexoChef is the only complete solution — from medical data to kitchen execution.", () => {
+    setTimeout(() => { if(!paused) runOutro(); }, 1200);
+  });
+}
+
+/* ── OUTRO ── */
+function runOutro() {
+  if(paused) return;
+  curScene = 9; updateHUD(9); goScene('sc-out');
+  startClock('outro-clk');
+  showClass('.rv', 300);
+  showClass('.rvS', 150);
+  VO.say("NexoChef — transforming every kitchen into a preventive healthcare system. Personalized for every family member. Powered by AI. Connected by IoT. Join us in making preventive nutrition accessible to every household in India and beyond.", () => {
+    restartTimer = setTimeout(() => { if(!paused) runIntro(); }, 14000);
+  });
+}
+
+/* ── CONTROLS ── */
+const runners = [runIntro,runDash,runFamily,runAI,runMeal,runPantry,runHealth,runIoT,runPitch,runOutro];
+
+const DEMO = {
+  skip() {
+    VO.stop(); clearTimeout(restartTimer);
+    clkIds.forEach(clearInterval); clkIds.length = 0;
+    const next = Math.min(curScene+1, SCENES.length-1);
+    runners[next]();
+  },
+  prev() {
+    VO.stop(); clearTimeout(restartTimer);
+    clkIds.forEach(clearInterval); clkIds.length = 0;
+    const prev = Math.max(curScene-1, 0);
+    runners[prev]();
+  },
+  restart() { VO.stop(); clearTimeout(restartTimer); location.reload(); },
+  togglePause() {
+    paused = !paused;
+    ['btn-play','btn-play2'].forEach(id => { const b=G(id); if(b) b.textContent=paused?'▶':'⏸'; });
+    if(paused) VO.stop();
+    else { clkIds.forEach(clearInterval); clkIds.length=0; if(curScene>=0) runners[curScene](); }
+  },
+  toggleVoice() {
+    VO.on = !VO.on;
+    const btn = G('btn-voice'); if(btn) btn.textContent = VO.on ? '🔊' : '🔇';
+    if(!VO.on) VO.stop();
+  }
+};
+
+function jumpTo(idx) {
+  VO.stop(); clearTimeout(restartTimer);
+  clkIds.forEach(clearInterval); clkIds.length = 0;
+  if(runners[idx]) runners[idx]();
+}
+
+G('btn-voice').onclick = () => DEMO.toggleVoice();
+G('btn-play').onclick = () => DEMO.togglePause();
+
+/* ── BOOT ── */
+window.addEventListener('load', () => {
+  buildHUD();
+  window.speechSynthesis?.getVoices();
+  setTimeout(runIntro, 700);
+});
+if(window.speechSynthesis) window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+</script>
+</body>
+</html>
